@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(BookEditScreen.class)
-public abstract class BookEditScreenMixin extends Screen implements SymbolInsertable, SymbolSuggestable.EditBoxSymbolSuggestable {
+public abstract class BookEditScreenMixin extends Screen implements SymbolInsertable, SymbolSuggestable.MultilineTextFieldSymbolSuggestable {
 
     @Shadow private MultiLineEditBox page;
 
@@ -30,39 +30,39 @@ public abstract class BookEditScreenMixin extends Screen implements SymbolInsert
 
     @Inject(method = "init", at = @At(value = "HEAD"))
     private void onInit(CallbackInfo ci) {
-        ((ScreenAccess) this).addSymbolChatComponents();
+        ((ScreenAccess) this).symbol_chat$addComponents();
     }
 
     @Inject(method = "init", at = @At(value = "RETURN"))
     private void afterInit(CallbackInfo ci) {
-        ((SymbolEditableWidget) this.page).setFontProcessorSupplier(() -> ((ScreenAccess) this).getFontProcessor());
-        ((SymbolEditableWidget) this.page).setRefreshSuggestions(() -> ((ScreenAccess) this).refreshSuggestions());
+        ((SymbolEditableWidget) this.page).symbol_chat$setFontProcessorSupplier(() -> ((ScreenAccess) this).symbol_chat$getFontProcessor());
+        ((SymbolEditableWidget) this.page).symbol_chat$setRefreshSuggestions(() -> ((ScreenAccess) this).symbol_chat$refreshSuggestions());
     }
 
     @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
-    public void keyPressed(KeyEvent input, CallbackInfoReturnable<Boolean> cir) {
-        if(((ScreenAccess) this).handleKeyPressed(input)) cir.setReturnValue(true);
+    public void keyPressed(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
+        if(((ScreenAccess) this).handleKeyPressed(event)) cir.setReturnValue(true);
     }
 
     @Override
-    public void insertSymbol(String symbol) {
-        ((MultilineEditBoxExtension) this.page).insert(symbol);
+    public void symbol_chat$insertSymbol(String symbol) {
+        ((MultilineEditBoxExtension) this.page).symbol_chat$insert(symbol);
     }
 
     @Override
-    public void focusTextbox() {
+    public void symbol_chat$focusTextbox() {
         this.minecraft.schedule(() -> {
             if(minecraft.gui.screen() == this) this.setFocused(this.page);
         });
     }
 
     @Override
-    public ScreenPosition getCursorPosition() {
-        return ((MultilineEditBoxExtension) this.page).getCursorPosition();
+    public ScreenPosition symbol_chat$getCursorPosition() {
+        return ((MultilineEditBoxExtension) this.page).symbol_chat$getCursorPosition();
     }
 
     @Override
-    public MultilineTextField getMultilineTextField() {
+    public MultilineTextField symbol_chat$getMultilineTextField() {
         return ((MultiLinedEditBoxAccessor) this.page).getMultilineTextField();
     }
 }

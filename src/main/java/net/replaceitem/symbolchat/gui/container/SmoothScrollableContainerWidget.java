@@ -44,7 +44,7 @@ public abstract class SmoothScrollableContainerWidget extends AbstractContainerW
         if (!this.visible) return false;
         double deltaY = verticalAmount * this.scrollRate();
         if(smoothScrolling) {
-            this.scrollTarget = Mth.clamp(this.scrollTarget - deltaY, 0, maxScrollAmount());
+            this.scrollTarget = Math.clamp(this.scrollTarget - deltaY, 0, maxScrollAmount());
         } else {
             this.setScrollAmount(this.scrollTarget - deltaY);
             this.scrollTarget = scrollAmount();
@@ -53,18 +53,18 @@ public abstract class SmoothScrollableContainerWidget extends AbstractContainerW
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        if(smoothScrolling) scrollSmooth(a);
-        this.scrollbarHovered = getScrollbarThumbRect().containsPoint(mouseX, mouseY);
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        if(smoothScrolling) scrollSmooth(graphics.deltaTracker().getGameTimeDeltaTicks());
+        this.scrollbarHovered = getScrollbarThumbRect().containsPoint(graphics.mouseX(), graphics.mouseY());
         if (this.visible) {
             graphics.enableScissor(this.getX(), this.getY(), this.getRight(), this.getBottom());
-            this.extractContentRenderState(graphics, mouseX, mouseY, a);
+            this.extractContentRenderState(graphics);
             graphics.disableScissor();
-            this.extractScrollbar(graphics, mouseX, mouseY);
+            this.extractScrollbar(graphics);
         }
     }
 
-    protected abstract void extractContentRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta);
+    protected abstract void extractContentRenderState(GuiGraphicsExtractor context);
     
     private void scrollSmooth(float delta) {
         double scrollY = scrollAmount();
@@ -79,9 +79,9 @@ public abstract class SmoothScrollableContainerWidget extends AbstractContainerW
     }
 
     @Override
-    protected void extractScrollbar(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractScrollbar(GuiGraphicsExtractor graphics) {
         if(scrollbarStyle == ScrollbarStyle.VANILLA) {
-            super.extractScrollbar(graphics, mouseX, mouseY);
+            super.extractScrollbar(graphics);
         } else {
             if(!scrollable()) return;
             ScreenRectangle rect = getScrollbarThumbRect();

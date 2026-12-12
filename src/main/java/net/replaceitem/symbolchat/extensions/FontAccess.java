@@ -5,6 +5,6 @@ import java.util.function.IntUnaryOperator;
 import net.minecraft.network.chat.Style;
 
 public interface FontAccess {
-    IntPredicate getMissingGlyphPredicate(Style style);
-    IntUnaryOperator getCodepointWidthGetter(Style style);
+    IntPredicate symbol_chat$getMissingGlyphPredicate(Style style);
+    IntUnaryOperator symbol_chat$getCodepointWidthGetter(Style style);
 }

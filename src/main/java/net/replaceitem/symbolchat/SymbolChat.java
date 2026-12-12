@@ -23,20 +23,16 @@ public class SymbolChat implements ClientModInitializer {
     @Nullable
     private static Config config;
 
-    @Nullable
-    private static SymbolManager symbolManager;
-    @Nullable
-    private static FontManager fontManager;
+    private static final SymbolManager symbolManager = new SymbolManager();
+    private static final FontManager fontManager = new FontManager();
 
 
     @Override
     public void onInitializeClient() {
         config = new Config();
-        symbolManager = new SymbolManager();
-        fontManager = new FontManager();
         config.load();
-        config.favoriteSymbols.observe(favoriteSymbols -> symbolManager.onCustomSymbolsChanged(favoriteSymbols));
-        config.customKaomojis.observe(customKaomojis -> symbolManager.onCustomKaomojisChanged(customKaomojis));
+        config.favoriteSymbols.observe(symbolManager::onCustomSymbolsChanged);
+        config.customKaomojis.observe(symbolManager::onCustomKaomojisChanged);
         ResourceLoader resourceLoader = ResourceLoader.get(PackType.CLIENT_RESOURCES);
         resourceLoader.registerReloadListener(Identifier.fromNamespaceAndPath(NAMESPACE,"symbols"), symbolManager);
         resourceLoader.registerReloadListener(Identifier.fromNamespaceAndPath(NAMESPACE,"fonts"), fontManager);

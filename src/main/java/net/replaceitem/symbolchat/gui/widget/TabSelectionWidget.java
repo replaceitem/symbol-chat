@@ -1,13 +1,14 @@
 package net.replaceitem.symbolchat.gui.widget;
 
 import net.minecraft.client.gui.*;
+import net.minecraft.client.gui.components.ScaledWidgetSprites;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.layouts.GridLayout;
 import net.minecraft.client.gui.layouts.LayoutElement;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.replaceitem.symbolchat.*;
 import net.replaceitem.symbolchat.gui.container.NonScrollableContainerWidget;
 import net.replaceitem.symbolchat.gui.widget.symbolButton.*;
@@ -37,12 +38,11 @@ public class TabSelectionWidget extends NonScrollableContainerWidget {
         FlatIconButtonWidget switchTabWidget = new FlatIconButtonWidget(
                 SymbolButtonWidget.SYMBOL_SIZE, SymbolButtonWidget.SYMBOL_SIZE,
                 hasLiteralIcon ? Component.literal(textIcon) : Component.empty(),
-                SymbolButtonWidget.SYMBOL_SIZE, SymbolButtonWidget.SYMBOL_SIZE,
-                hasLiteralIcon ? null : new WidgetSprites(Objects.requireNonNull(icon)),
+                hasLiteralIcon ? null : new ScaledWidgetSprites(new WidgetSprites(Objects.requireNonNull(icon)), SymbolButtonWidget.SYMBOL_SIZE, SymbolButtonWidget.SYMBOL_SIZE),
                 _ -> setTab(index),
-                tab.getTooltipText(),
                 _ -> narration
         );
+        switchTabWidget.setTooltip(Tooltip.create(tab.getTooltipText()));
         this.children().add(switchTabWidget);
     }
 
@@ -56,11 +56,12 @@ public class TabSelectionWidget extends NonScrollableContainerWidget {
     }
 
     public void setTab(int tab) {
+        if(this.children().isEmpty()) return;
         for (LayoutElement child : this.children()) {
             child.setY(getY());
         }
         int previousTab = this.getSelectedTab();
-        this.selectedTab = Mth.clamp(tab, 0, this.children().size()-1);
+        this.selectedTab = Math.clamp(tab, 0, Math.max(0, this.children().size()-1));
         if(selectedTab != -1) {
             SymbolChat.selectedTab = this.selectedTab;
             children().get(selectedTab).setY(getY()+1);
@@ -71,8 +72,8 @@ public class TabSelectionWidget extends NonScrollableContainerWidget {
     protected void onTabSwitched(int previousIndex, int newIndex) {}
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractWidgetRenderState(graphics, mouseX, mouseY, a);
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        super.extractWidgetRenderState(graphics);
         int dx = this.getX() + selectedTab * SymbolButtonWidget.GRID_SPCAING;
         int color = 0xFFFFFFFF;
         if(dx > getX()) graphics.horizontalLine(getX(), dx-1, getY() + SymbolButtonWidget.SYMBOL_SIZE, color);
@@ -83,18 +84,4 @@ public class TabSelectionWidget extends NonScrollableContainerWidget {
             graphics.verticalLine(dx + SymbolButtonWidget.GRID_SPCAING, getY(), getY() + SymbolButtonWidget.SYMBOL_SIZE, color);
         }
     }
-
-    //
-//    @Override
-//    public void setX(int x) {
-//        this.x = x;
-//        refreshPositions();
-//    }
-//
-//    @Override
-//    public void setY(int y) {
-//        this.y = y;
-//        refreshPositions();
-//    }
-
 }

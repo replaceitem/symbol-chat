@@ -24,9 +24,9 @@ public class NonScrollableContainerWidget extends AbstractContainerWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         for (GuiEventListener child : this.children) {
-            if(child instanceof Renderable drawable) drawable.extractRenderState(graphics, mouseX, mouseY, a);
+            if(child instanceof Renderable drawable) drawable.extractRenderState(graphics);
         }
     }
 

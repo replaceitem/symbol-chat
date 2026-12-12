@@ -14,7 +14,7 @@ public class FontSetSourceMixin implements FontSetSourceAccess {
     FontSet this$0;
 
     @Override
-    public FontSet getFontSet() {
+    public FontSet symbol_chat$getFontSet() {
         return this$0;
     }
 }

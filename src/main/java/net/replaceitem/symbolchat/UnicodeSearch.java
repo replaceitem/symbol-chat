@@ -4,7 +4,6 @@ import com.ibm.icu.lang.UCharacter;
 import java.util.function.IntPredicate;
 import java.util.function.IntUnaryOperator;
 import java.util.stream.IntStream;
-import net.minecraft.util.Mth;
 
 public class UnicodeSearch {
     private final IntStream stream;
@@ -14,8 +13,8 @@ public class UnicodeSearch {
     }
 
     public static UnicodeSearch ofPage(int page) {
-        int start = Mth.clamp(page << 16, 0, UCharacter.MAX_CODE_POINT - 1);
-        int end = Mth.clamp((page + 1) << 16, 0, UCharacter.MAX_CODE_POINT - 1);
+        int start = Math.clamp((long) page << 16, 0, UCharacter.MAX_CODE_POINT - 1);
+        int end = Math.clamp((long) (page + 1) << 16, 0, UCharacter.MAX_CODE_POINT - 1);
         return new UnicodeSearch(IntStream.range(start, end));
     }
     

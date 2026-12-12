@@ -1,27 +1,22 @@
 package net.replaceitem.symbolchat.gui.widget;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.SpriteIconButton;
-import net.minecraft.client.gui.components.WidgetSprites;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
+import net.minecraft.client.gui.components.ScaledWidgetSprites;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.replaceitem.symbolchat.SymbolChat;
 import org.jspecify.annotations.Nullable;
 
-public class FlatIconButtonWidget extends SpriteIconButton.CenteredIcon {
+public class FlatIconButtonWidget extends Button {
     private boolean outlined = false;
 
-    /**
-     * Copy of {@link SpriteIconButton#sprite}, but nullable.
-     * The original is not used in this subclass and set to missing texture for NPE prevention.
-     */
-    @Nullable WidgetSprites sprite;
+    private final @Nullable ScaledWidgetSprites sprite;
 
-    public FlatIconButtonWidget(int width, int height, Component message, int textureWidth, int textureHeight, @Nullable WidgetSprites sprite, PressAction pressAction, @Nullable Component tooltipText, Button.@Nullable CreateNarration narrationSupplier) {
-        super(width, height, message, textureWidth, textureHeight, 0, 0, new WidgetSprites(MissingTextureAtlasSprite.getLocation()), pressAction, tooltipText, narrationSupplier, false);
+    public FlatIconButtonWidget(int width, int height, Component message, @Nullable ScaledWidgetSprites sprite, PressAction pressAction, Button.CreateNarration narrationSupplier) {
+        super(0, 0, width, height, message, pressAction, narrationSupplier);
         this.sprite = sprite;
     }
 
@@ -46,14 +41,15 @@ public class FlatIconButtonWidget extends SpriteIconButton.CenteredIcon {
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractContents(GuiGraphicsExtractor graphics) {
         graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), ARGB.multiply(getBackgroundColor(), ARGB.white(alpha)));
         if(outlined) drawOutline(graphics, 0xFFFFFFFF);
-        int textureX = this.getX() + this.getWidth() / 2 - this.spriteWidth / 2;
-        int textureY = this.getY() + this.getHeight() / 2 - this.spriteHeight / 2;
         int textColor = this.isHovered() ? SymbolChat.getConfig().buttonTextHoverColor.get() : SymbolChat.getConfig().buttonTextColor.get();
         if(this.sprite != null) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.sprite.enabled(), textureX, textureY, this.spriteWidth, this.spriteHeight, ARGB.color((int) (this.alpha * 255), textColor));
+            int x = getX() + getWidth() / 2 - sprite.width() / 2;
+            int y = getY() + getHeight() / 2 - sprite.height() / 2;
+            Identifier texture = this.sprite.sprites().get(isActive(), isHighlighted());
+            graphics.blitSprite(GuiPipeline.TEXTURED, texture, x, y, this.width, this.height, ARGB.color((int) (this.alpha * 255), textColor));
         } else {
             this.extractDefaultLabel(graphics.textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.NONE));
         }

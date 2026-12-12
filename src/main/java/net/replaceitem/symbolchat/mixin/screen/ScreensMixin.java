@@ -1,6 +1,8 @@
 package net.replaceitem.symbolchat.mixin.screen;
 
 
+import net.minecraft.client.gui.components.ScaledWidgetSprites;
+import net.minecraft.client.gui.components.Tooltip;
 import net.replaceitem.symbolchat.extensions.ScreenAccess;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.WidgetSprites;
@@ -51,23 +53,14 @@ public abstract class ScreensMixin extends Screen implements ScreenAccess, Symbo
     private SymbolSelectionPanel symbolSelectionPanel;
     @Unique
     @Nullable
-    private FlatIconButtonWidget symbolButtonWidget;
-    @Unique
-    @Nullable
     private SymbolSuggestor symbolSuggestor;
     @Unique
     @Nullable
     private DropDownWidget<FontProcessor> fontSelectionDropDown;
-    @Unique
-    @Nullable
-    private FlatIconButtonWidget settingsButtonWidget;
-    @Unique
-    @Nullable
-    private FlatIconButtonWidget tableButtonWidget;
 
 
     @Override
-    public void addSymbolChatComponents() {
+    public void symbol_chat$addComponents() {
         this.symbolSuggestor = new SymbolSuggestor(this, this::onSymbolReplaced, (SymbolSuggestable) this);
         this.addRenderableWidget(symbolSuggestor);
 
@@ -98,17 +91,15 @@ public abstract class ScreensMixin extends Screen implements ScreenAccess, Symbo
         this.symbolSelectionPanel = new SymbolSelectionPanel(panelX, panelY, panelHeight, this);
         this.addRenderableWidget(symbolSelectionPanel);
 
-        symbolButtonWidget = new FlatIconButtonWidget(
+        var symbolButtonWidget = new FlatIconButtonWidget(
                 SymbolButtonWidget.SYMBOL_SIZE, SymbolButtonWidget.SYMBOL_SIZE,
                 CommonComponents.EMPTY,
-                SymbolButtonWidget.SYMBOL_SIZE, SymbolButtonWidget.SYMBOL_SIZE,
-                new WidgetSprites(SMILEY_TEXTURE),
+                new ScaledWidgetSprites(new WidgetSprites(SMILEY_TEXTURE), SymbolButtonWidget.SYMBOL_SIZE, SymbolButtonWidget.SYMBOL_SIZE),
                 button -> {
-                    symbolSelectionPanel.toggleVisible();
+                    if (symbolSelectionPanel != null) symbolSelectionPanel.toggleVisible();
                     button.setOutlined(!button.isOutlined());
                 },
-                null,
-                textSupplier -> Component.translatable("symbolchat.symbol_panel.toggle_symbol_panel")
+                _ -> Component.translatable("symbolchat.symbol_panel.toggle_symbol_panel")
         );
         symbolButtonWidget.setPosition(symbolButtonX, symbolButtonY);
         symbolButtonWidget.setOutlined(symbolSelectionPanel.isVisible());
@@ -140,36 +131,33 @@ public abstract class ScreensMixin extends Screen implements ScreenAccess, Symbo
                         SymbolChat.getConfig().scheduleSave();
                     }
 
-                    focusTextbox();
+                    symbol_chat$focusTextbox();
                 }
             };
             adder.addChild(fontSelectionDropDown);
         }
 
         if(!SymbolChat.getConfig().hideSettingsButton.get()) {
-            settingsButtonWidget = new FlatIconButtonWidget(15,
+            var settingsButtonWidget = new FlatIconButtonWidget(15,
                     hudButtonsHeight,
                     CommonComponents.EMPTY,
-                    15,
-                    hudButtonsHeight,
-                    new WidgetSprites(WRENCH_TEXTURE),
-                    button -> Minecraft.getInstance().setScreenAndShow(SymbolChat.getConfig().createScreen(ScreensMixin.this)),
-                    Component.translatable("reconfigure.title.symbol-chat"),
-                    textSupplier -> Component.translatable("reconfigure.title.symbol-chat"));
+                    new ScaledWidgetSprites(new WidgetSprites(WRENCH_TEXTURE), 15, hudButtonsHeight),
+                    _ -> Minecraft.getInstance().setScreenAndShow(SymbolChat.getConfig().createScreen(ScreensMixin.this)),
+                    _ -> Component.translatable("reconfigure.title.symbol-chat")
+            );
+            settingsButtonWidget.setTooltip(Tooltip.create(Component.translatable("reconfigure.title.symbol-chat")));
             adder.addChild(settingsButtonWidget);
         }
 
         if(!SymbolChat.getConfig().hideTableButton.get()) {
-            tableButtonWidget = new FlatIconButtonWidget(15,
+            var tableButtonWidget = new FlatIconButtonWidget(15,
                     hudButtonsHeight,
                     CommonComponents.EMPTY,
-                    15,
-                    hudButtonsHeight,
-                    new WidgetSprites(TABLE_TEXTURE),
+                    new ScaledWidgetSprites(new WidgetSprites(TABLE_TEXTURE), 15, hudButtonsHeight),
                     _ -> ScreensMixin.this.minecraft.setScreenAndShow(new UnicodeTableScreen(ScreensMixin.this)),
-                    Component.translatable("symbolchat.unicode_table"),
                     _ -> Component.translatable("symbolchat.unicode_table")
             );
+            tableButtonWidget.setTooltip(Tooltip.create(Component.translatable("symbolchat.unicode_table")));
             adder.addChild(tableButtonWidget);
         }
 
@@ -188,13 +176,13 @@ public abstract class ScreensMixin extends Screen implements ScreenAccess, Symbo
     }
 
     @Override
-    public FontProcessor getFontProcessor() {
+    public FontProcessor symbol_chat$getFontProcessor() {
         if(this.fontSelectionDropDown == null) return SymbolChat.getFontManager().getNormal();
         return this.fontSelectionDropDown.getSelection();
     }
 
     @Override
-    public void refreshSuggestions() {
+    public void symbol_chat$refreshSuggestions() {
         if(this.symbolSuggestor != null) {
             this.symbolSuggestor.refresh();
         }
@@ -202,19 +190,19 @@ public abstract class ScreensMixin extends Screen implements ScreenAccess, Symbo
     
     @Override
     @Unique
-    public boolean handleSuggestorKeyPressed(KeyEvent input) {
+    public boolean symbol_chat$handleSuggestorKeyPressed(KeyEvent input) {
         return this.symbolSuggestor != null && this.symbolSuggestor.keyPressed(input);
     }
 
     @Override
     @Unique
-    public boolean handlePanelKeyPressed(KeyEvent input) {
+    public boolean symbol_chat$handlePanelKeyPressed(KeyEvent input) {
         return this.symbolSelectionPanel != null && this.symbolSelectionPanel.isFocused() && this.symbolSelectionPanel.keyPressed(input);
     }
 
     @Override
     @Unique
-    public boolean handlePanelCharTyped(CharacterEvent input) {
+    public boolean symbol_chat$handlePanelCharTyped(CharacterEvent input) {
         return this.symbolSelectionPanel != null && this.symbolSelectionPanel.charTyped(input);
     }
 

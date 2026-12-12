@@ -7,9 +7,9 @@ import java.util.function.BiFunction;
 import java.util.function.Supplier;
 
 public interface SymbolEditableWidget {
-    void setFontProcessorSupplier(@Nullable Supplier<FontProcessor> fontProcessorSupplier);
+    void symbol_chat$setFontProcessorSupplier(@Nullable Supplier<FontProcessor> fontProcessorSupplier);
 
-    void setConvertFontsPredicate(@Nullable BiFunction<String, @Nullable String, Boolean> convertFontsPredicate);
+    void symbol_chat$setConvertFontsPredicate(@Nullable BiFunction<String, @Nullable String, Boolean> convertFontsPredicate);
 
-    void setRefreshSuggestions(@Nullable Runnable refreshSuggestions);
+    void symbol_chat$setRefreshSuggestions(@Nullable Runnable refreshSuggestions);
 }

@@ -36,7 +36,7 @@ public abstract class SymbolButtonWidget extends AbstractWidget implements Rende
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         if(shouldRenderBackground()) {
             this.extractBackgroundRenderState(graphics);
         }
@@ -49,10 +49,6 @@ public abstract class SymbolButtonWidget extends AbstractWidget implements Rende
     protected void extractBackgroundRenderState(GuiGraphicsExtractor drawContext) {
             int bg = getBackgroundColor();
             drawContext.fill(this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height, bg);
-    }
-
-    protected boolean isHighlighted() {
-        return this.isHovered();
     }
 
     protected int getBackgroundColor() {

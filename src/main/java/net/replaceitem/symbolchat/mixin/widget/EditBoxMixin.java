@@ -52,24 +52,24 @@ public class EditBoxMixin implements SymbolEditableWidget {
     }
 
     @Inject(method = "setHighlightPos", at = @At("RETURN"))
-    private void afterSetHighlightPos(int cursor, CallbackInfo ci) {
+    private void afterSetHighlightPos(int pos, CallbackInfo ci) {
         if (this.refreshSuggestions != null) {
             this.refreshSuggestions.run();
         }
     }
 
     @Override
-    public void setFontProcessorSupplier(@Nullable Supplier<FontProcessor> fontProcessorSupplier) {
+    public void symbol_chat$setFontProcessorSupplier(@Nullable Supplier<FontProcessor> fontProcessorSupplier) {
         this.fontProcessorSupplier = fontProcessorSupplier;
     }
 
     @Override
-    public void setConvertFontsPredicate(@Nullable BiFunction<String, @Nullable String, Boolean> convertFontsPredicate) {
+    public void symbol_chat$setConvertFontsPredicate(@Nullable BiFunction<String, @Nullable String, Boolean> convertFontsPredicate) {
         this.convertFontsPredicate = convertFontsPredicate;
     }
 
     @Override
-    public void setRefreshSuggestions(@Nullable Runnable refreshSuggestions) {
+    public void symbol_chat$setRefreshSuggestions(@Nullable Runnable refreshSuggestions) {
         this.refreshSuggestions = refreshSuggestions;
     }
 }

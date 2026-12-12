@@ -55,7 +55,7 @@ public class SymbolTabWidget extends NonScrollableContainerWidget implements Pas
 
     @Override
     public void onSymbolClicked(String symbol) {
-        this.symbolSelectionPanel.getSymbolInsertable().insertSymbol(symbol);
+        this.symbolSelectionPanel.getSymbolInsertable().symbol_chat$insertSymbol(symbol);
     }
 
     @Override
@@ -103,8 +103,8 @@ public class SymbolTabWidget extends NonScrollableContainerWidget implements Pas
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractWidgetRenderState(graphics, mouseX, mouseY, a);
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        super.extractWidgetRenderState(graphics);
         if(emptyText != null) {
             Font textRenderer = Minecraft.getInstance().font;
             List<FormattedCharSequence> orderedTexts = textRenderer.split(emptyText, width - 4);

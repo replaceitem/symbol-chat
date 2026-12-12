@@ -66,8 +66,7 @@ public class SymbolSelectionPanel extends NonScrollableContainerWidget {
     }
 
     private void setVisibleTab(SymbolTabWidget tab) {
-        tabs.forEach(symbolTabWidget -> symbolTabWidget.visible = false);
-        tab.visible = true;
+        tabs.forEach(symbolTabWidget -> symbolTabWidget.setVisible(symbolTabWidget == tab));
     }
 
     private void addTab(SymbolTab tab, int columns) {
@@ -91,10 +90,6 @@ public class SymbolSelectionPanel extends NonScrollableContainerWidget {
     public SymbolInsertable getSymbolInsertable() {
         return symbolInsertable;
     }
-
-    public boolean isVisible() {
-        return visible;
-    }
     
     public void toggleVisible() {
         this.visible = !this.visible;
@@ -102,8 +97,8 @@ public class SymbolSelectionPanel extends NonScrollableContainerWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         graphics.fill(this.getX(), this.getY() + SymbolButtonWidget.GRID_SPCAING + 1, this.getX() + width, this.getY() + height, SymbolChat.getConfig().hudColor.get());
-        super.extractWidgetRenderState(graphics, mouseX, mouseY, a);
+        super.extractWidgetRenderState(graphics);
     }
 }

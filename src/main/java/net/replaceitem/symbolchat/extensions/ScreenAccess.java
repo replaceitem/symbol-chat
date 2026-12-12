@@ -5,15 +5,15 @@ import net.minecraft.client.input.KeyEvent;
 import net.replaceitem.symbolchat.resource.FontProcessor;
 
 public interface ScreenAccess {
-    void addSymbolChatComponents();
-    FontProcessor getFontProcessor();
-    void refreshSuggestions();
-    boolean handleSuggestorKeyPressed(KeyEvent input);
-    boolean handlePanelKeyPressed(KeyEvent input);
-    boolean handlePanelCharTyped(CharacterEvent input);
+    void symbol_chat$addComponents();
+    FontProcessor symbol_chat$getFontProcessor();
+    void symbol_chat$refreshSuggestions();
+    boolean symbol_chat$handleSuggestorKeyPressed(KeyEvent input);
+    boolean symbol_chat$handlePanelKeyPressed(KeyEvent input);
+    boolean symbol_chat$handlePanelCharTyped(CharacterEvent input);
     
     default boolean handleKeyPressed(KeyEvent input) {
-        if(handleSuggestorKeyPressed(input)) return true;
-        return handlePanelKeyPressed(input);
+        if(symbol_chat$handleSuggestorKeyPressed(input)) return true;
+        return symbol_chat$handlePanelKeyPressed(input);
     }
 }

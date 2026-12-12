@@ -3,10 +3,10 @@ package net.replaceitem.symbolchat.gui.widget;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.narration.NarrationSupplier;
+import net.minecraft.client.gui.narration.NarrationTrigger;
 import net.minecraft.client.gui.navigation.ScreenPosition;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.util.Mth;
 import net.replaceitem.symbolchat.SearchUtil;
 import net.replaceitem.symbolchat.SymbolChat;
 import net.replaceitem.symbolchat.SymbolInsertable;
@@ -41,12 +41,12 @@ public class SymbolSuggestor extends NonScrollableContainerWidget implements Pas
 
     @Override
     public void onSymbolClicked(String symbol) {
-        symbolInsertable.insertSymbol(symbol);
+        symbolInsertable.symbol_chat$insertSymbol(symbol);
     }
 
     @Override
     public void refresh() {
-        ScreenPosition cursorPosition = this.suggestable.getCursorPosition();
+        ScreenPosition cursorPosition = this.suggestable.symbol_chat$getCursorPosition();
         this.setY(cursorPosition.y() - HEIGHT - 3);
         
         String search = this.suggestable.getSuggestionTerm();
@@ -65,14 +65,9 @@ public class SymbolSuggestor extends NonScrollableContainerWidget implements Pas
                         SearchUtil.performSearch(SymbolChat.getSymbolManager().streamAllSymbols(), search);
                 List<String> symbols = searchStream.limit(shownSymbols).toList();
                 this.width = 1 + SymbolButtonWidget.GRID_SPCAING * symbols.size();
-                this.setX(Mth.clamp(this.getX(), 0, this.screen.width - this.width));
+                this.setX(Math.clamp(this.getX(), 0, this.screen.width - this.width));
                 for (int i = 0; i < symbols.size(); i++) {
-                    children().add(new PasteSymbolButtonWidget(this.getX() + 1 + i * (SymbolButtonWidget.GRID_SPCAING), this.getY() + 1, this, symbols.get(i)) {
-                        @Override
-                        protected boolean isHighlighted() {
-                            return this.isHoveredOrFocused();
-                        }
-                    });
+                    children().add(new PasteSymbolButtonWidget(this.getX() + 1 + i * (SymbolButtonWidget.GRID_SPCAING), this.getY() + 1, this, symbols.get(i)));
                 }
             }
         }
@@ -83,18 +78,11 @@ public class SymbolSuggestor extends NonScrollableContainerWidget implements Pas
         
         visible = !children().isEmpty();
     }
-    
-//    private void setFocusedElement(int focused) {
-//        if(focused >= this.elementCount) focused = -1;
-//        this.focusedElement = MathHelper.clamp(focused, -1, elementCount-1);
-//        PasteSymbolButtonWidget focus = focusedElement == -1 ? null : this.symbolButtons.get(focusedElement);
-//        this.setFocused(focus);
-//    }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         graphics.fill(this.getX(), this.getY(), this.getRight(), this.getBottom(), SymbolChat.getConfig().hudColor.get());
-        super.extractWidgetRenderState(graphics, mouseX, mouseY, a);
+        super.extractWidgetRenderState(graphics);
     }
 
     @Override
@@ -144,7 +132,7 @@ public class SymbolSuggestor extends NonScrollableContainerWidget implements Pas
     }
 
     @Override
-    public NarrationPriority narrationPriority() {
+    public NarrationPriority narrationPriority(NarrationTrigger narrationTrigger) {
         return NarrationPriority.NONE;
     }
 

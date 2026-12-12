@@ -2,19 +2,15 @@ package net.replaceitem.symbolchat.mixin.screen;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.tree.ArgumentCommandNode;
-import com.mojang.brigadier.tree.CommandNode;
 import net.replaceitem.symbolchat.extensions.ScreenAccess;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.commands.arguments.MessageArgument;
 import net.minecraft.network.chat.Component;
 import net.replaceitem.symbolchat.SymbolChat;
@@ -44,22 +40,22 @@ public class ChatScreenMixin extends Screen implements SymbolInsertable, SymbolS
 
     @Inject(method = "init", at = @At(value = "RETURN"))
     private void onInit(CallbackInfo ci) {
-        ((ScreenAccess) this).addSymbolChatComponents();
-        ((SymbolEditableWidget) this.input).setRefreshSuggestions(() -> ((ScreenAccess) this).refreshSuggestions());
-        ((SymbolEditableWidget) this.input).setFontProcessorSupplier(() -> ((ScreenAccess) this).getFontProcessor());
+        ((ScreenAccess) this).symbol_chat$addComponents();
+        ((SymbolEditableWidget) this.input).symbol_chat$setRefreshSuggestions(() -> ((ScreenAccess) this).symbol_chat$refreshSuggestions());
+        ((SymbolEditableWidget) this.input).symbol_chat$setFontProcessorSupplier(() -> ((ScreenAccess) this).symbol_chat$getFontProcessor());
 
-        ((SymbolEditableWidget) this.input).setConvertFontsPredicate(this::isInMessage);
+        ((SymbolEditableWidget) this.input).symbol_chat$setConvertFontsPredicate(this::isInMessage);
     }
     
     @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
-    public void keyPressed(KeyEvent input, CallbackInfoReturnable<Boolean> cir) {
-        if(((ScreenAccess) this).handleSuggestorKeyPressed(input)) cir.setReturnValue(true);
+    public void keyPressed(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
+        if(((ScreenAccess) this).symbol_chat$handleSuggestorKeyPressed(event)) cir.setReturnValue(true);
     }
     
     @WrapOperation(method = "keyPressed", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;keyPressed(Lnet/minecraft/client/input/KeyEvent;)Z"))
-    public boolean skipArrowKeys(ChatScreen instance, KeyEvent input, Operation<Boolean> original) {
+    public boolean skipArrowKeys(ChatScreen instance, KeyEvent event, Operation<Boolean> original) {
         // Prevent arrow keys changing focus when they should move through chat history 
-        return ((!input.isUp() && !input.isDown()) || !this.input.isFocused()) && original.call(instance, input);
+        return ((!event.isUp() && !event.isDown()) || !this.input.isFocused()) && original.call(instance, event);
     }
     
     @Unique
@@ -92,12 +88,12 @@ public class ChatScreenMixin extends Screen implements SymbolInsertable, SymbolS
     }
 
     @Inject(method = "mouseScrolled", at = @At(value = "HEAD"), cancellable = true)
-    public void onMouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount, CallbackInfoReturnable<Boolean> cir) {
-        if(super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount)) cir.setReturnValue(true);
+    public void onMouseScrolled(double x, double y, double scrollX, double scrollY, CallbackInfoReturnable<Boolean> cir) {
+        if(super.mouseScrolled(x, y, scrollX, scrollY)) cir.setReturnValue(true);
     }
     
     @Override
-    public void insertSymbol(String symbol) {
+    public void symbol_chat$insertSymbol(String symbol) {
         this.input.insertText(symbol);
         this.minecraft.schedule(() -> {
             if(minecraft.gui.screen() == this) this.setFocused(this.input);
@@ -105,20 +101,20 @@ public class ChatScreenMixin extends Screen implements SymbolInsertable, SymbolS
     }
 
     @Override
-    public void focusTextbox() {
+    public void symbol_chat$focusTextbox() {
         this.minecraft.schedule(() -> {
             if(minecraft.gui.screen() == this) this.setFocused(this.input);
         });
     }
 
     @Override
-    public boolean suggestionsDisabled() {
+    public boolean symbol_chat$suggestionsDisabled() {
         String text = this.input.getValue();
         return !isInMessage(text, null);
     }
 
     @Override
-    public EditBox getTextField() {
+    public EditBox symbol_chat$getEditBox() {
         return input;
     }
 
@@ -135,9 +131,9 @@ public class ChatScreenMixin extends Screen implements SymbolInsertable, SymbolS
 
         if (startsWithSlash && this.input.getCursorPosition() > 0 && this.minecraft.player != null) {
             try {
-                CommandDispatcher<ClientSuggestionProvider> commandDispatcher = this.minecraft.player.connection.getCommands();
-                ParseResults<ClientSuggestionProvider> parse = commandDispatcher.parse(stringReader, this.minecraft.player.connection.getSuggestionsProvider());
-                CommandNode<ClientSuggestionProvider> parent = parse.getContext().findSuggestionContext(this.input.getCursorPosition()).parent;
+                var suggestionBox = this.minecraft.player.connection.commandSuggestions();
+                var parse = suggestionBox.parse(stringReader, this.minecraft.player.connection.getSuggestionsProvider());
+                var parent = parse.parseResults().getContext().findSuggestionContext(this.input.getCursorPosition()).parent;
                 return parent.getChildren().stream().anyMatch(node -> {
                     if (!(node instanceof ArgumentCommandNode<?, ?> argumentCommandNode)) return false;
                     ArgumentType<?> type = argumentCommandNode.getType();

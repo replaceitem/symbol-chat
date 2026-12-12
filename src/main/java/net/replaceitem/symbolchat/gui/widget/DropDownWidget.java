@@ -24,7 +24,6 @@ import java.util.List;
 public class DropDownWidget<T> extends NonScrollableContainerWidget implements Renderable, GuiEventListener, NarrationSupplier {
     public static final int DROPDOWN_HEIGHT = 150;
     public final List<DropDownElementWidget> elements;
-    private final Button buttonWidget;
     private final ScrollableGridContainer scrollableGridWidget;
     public int selected;
     public boolean expanded;
@@ -33,7 +32,7 @@ public class DropDownWidget<T> extends NonScrollableContainerWidget implements R
         super(x, y, width, height);
         this.expanded = false;
         this.elements = new ArrayList<>();
-        this.buttonWidget = new Button(x, y, width, height);
+        Button buttonWidget = new Button(x, y, width, height);
         this.scrollableGridWidget = new ScrollableGridContainer(
                 this.getX() + 1 ,
                 upward ? this.getY() - 1 - DROPDOWN_HEIGHT : this.getBottom() + 1, 
@@ -41,7 +40,7 @@ public class DropDownWidget<T> extends NonScrollableContainerWidget implements R
         );
         this.scrollableGridWidget.setScrollbarStyle(SmoothScrollableContainerWidget.ScrollbarStyle.SLIM);
         this.scrollableGridWidget.setSmoothScrolling(true);
-        this.scrollableGridWidget.visible = this.expanded;
+        this.scrollableGridWidget.setVisible(this.expanded);
         for(int i = 0; i < elementList.size(); i++) {
             DropDownElementWidget element = new DropDownElementWidget(0, 0, this.width - 2 - this.scrollableGridWidget.getScrollbarThumbWidth(), this.height, elementList.get(i), i);
             this.elements.add(element);
@@ -55,7 +54,7 @@ public class DropDownWidget<T> extends NonScrollableContainerWidget implements R
 
     private void toggleVisible() {
         this.expanded = !this.expanded;
-        this.scrollableGridWidget.visible = this.expanded;
+        this.scrollableGridWidget.setVisible(this.expanded);
     }
     
     private ScreenRectangle getExpandedArea() {
@@ -63,10 +62,10 @@ public class DropDownWidget<T> extends NonScrollableContainerWidget implements R
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         ScreenRectangle expandedArea = getExpandedArea();
         if(expanded) graphics.fill(expandedArea.left(), expandedArea.top(), expandedArea.right(), expandedArea.bottom(), SymbolChat.getConfig().buttonColor.get());
-        super.extractWidgetRenderState(graphics, mouseX, mouseY, a);
+        super.extractWidgetRenderState(graphics);
     }
 
     @Override
@@ -102,7 +101,7 @@ public class DropDownWidget<T> extends NonScrollableContainerWidget implements R
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+        protected void extractContents(GuiGraphicsExtractor graphics) {
             graphics.fill(getX(), getY(), getRight(), getBottom(), getBackgroundColor());
             this.extractDefaultLabel(graphics.textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.NONE));
         }
@@ -123,7 +122,7 @@ public class DropDownWidget<T> extends NonScrollableContainerWidget implements R
         }
 
         @Override
-        protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+        protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
             graphics.fill(this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height, getBackgroundColor());
             Font textRenderer = Minecraft.getInstance().font;
             int z = this.isHovered() ? 16777215 : 10526880;

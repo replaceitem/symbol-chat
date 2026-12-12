@@ -3,7 +3,6 @@ package net.replaceitem.symbolchat.resource;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonSyntaxException;
-import net.fabricmc.fabric.api.resource.IdentifiableResourceReloadListener;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.resources.FileToIdConverter;
@@ -70,6 +69,6 @@ public class FontManager implements ResourceManagerReloadListener {
         if (!(screen instanceof ScreenAccess screenAccess)) {
             return getNormal();
         }
-        return screenAccess.getFontProcessor();
+        return screenAccess.symbol_chat$getFontProcessor();
     }
 }

@@ -17,7 +17,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(AnvilScreen.class)
 public abstract class AnvilScreenMixin extends ItemCombinerScreen<AnvilMenu> implements SymbolInsertable, SymbolSuggestable.TextFieldWidgetSymbolSuggestable {
@@ -29,18 +28,19 @@ public abstract class AnvilScreenMixin extends ItemCombinerScreen<AnvilMenu> imp
 
     @Inject(method = "subInit", at = @At("RETURN"))
     private void onSubInit(CallbackInfo ci) {
-        ((ScreenAccess) this).addSymbolChatComponents();
-        ((SymbolEditableWidget) this.name).setFontProcessorSupplier(() -> ((ScreenAccess) this).getFontProcessor());
-        ((SymbolEditableWidget) this.name).setRefreshSuggestions(() -> ((ScreenAccess) this).refreshSuggestions());
-    }
-
-    @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
-    public void keyPressed(KeyEvent input, CallbackInfoReturnable<Boolean> cir) {
-        if(((ScreenAccess) this).handleKeyPressed(input)) cir.setReturnValue(true);
+        ((ScreenAccess) this).symbol_chat$addComponents();
+        ((SymbolEditableWidget) this.name).symbol_chat$setFontProcessorSupplier(() -> ((ScreenAccess) this).symbol_chat$getFontProcessor());
+        ((SymbolEditableWidget) this.name).symbol_chat$setRefreshSuggestions(() -> ((ScreenAccess) this).symbol_chat$refreshSuggestions());
     }
 
     @Override
-    public void insertSymbol(String symbol) {
+    public boolean keyPressed(KeyEvent event) {
+        if(((ScreenAccess) this).symbol_chat$handleSuggestorKeyPressed(event)) return true;
+        return super.keyPressed(event);
+    }
+
+    @Override
+    public void symbol_chat$insertSymbol(String symbol) {
         if(this.name.canConsumeInput()) {
             this.name.insertText(symbol);
             this.minecraft.schedule(() -> {
@@ -50,14 +50,14 @@ public abstract class AnvilScreenMixin extends ItemCombinerScreen<AnvilMenu> imp
     }
 
     @Override
-    public void focusTextbox() {
+    public void symbol_chat$focusTextbox() {
         this.minecraft.schedule(() -> {
             if(minecraft.gui.screen() == this) this.setFocused(this.name);
         });
     }
 
     @Override
-    public EditBox getTextField() {
+    public EditBox symbol_chat$getEditBox() {
         return this.name;
     }
 }

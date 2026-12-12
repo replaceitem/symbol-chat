@@ -44,30 +44,30 @@ public abstract class MultiLineEditBoxMixin extends AbstractTextAreaWidget imple
 
     @Unique
     @Override
-    public void setFontProcessorSupplier(@Nullable Supplier<FontProcessor> fontProcessorSupplier) {
+    public void symbol_chat$setFontProcessorSupplier(@Nullable Supplier<FontProcessor> fontProcessorSupplier) {
         this.fontProcessorSupplier = fontProcessorSupplier;
     }
 
     @Override
-    public void setConvertFontsPredicate(@Nullable BiFunction<String, @Nullable String, Boolean> convertFontsPredicate) {
+    public void symbol_chat$setConvertFontsPredicate(@Nullable BiFunction<String, @Nullable String, Boolean> convertFontsPredicate) {
         this.convertFontsPredicate = convertFontsPredicate;
     }
 
     @Unique
     @Override
-    public void setRefreshSuggestions(@Nullable Runnable refreshSuggestions) {
+    public void symbol_chat$setRefreshSuggestions(@Nullable Runnable refreshSuggestions) {
         this.refreshSuggestions = refreshSuggestions;
     }
 
     @Unique
     @Override
-    public void insert(String text) {
+    public void symbol_chat$insert(String text) {
         this.textField.insertText(text);
     }
 
     @Unique
     @Override
-    public ScreenPosition getCursorPosition() {
+    public ScreenPosition symbol_chat$getCursorPosition() {
         String string = this.textField.value();
         int cursor = this.textField.cursor();
         int lineY = this.getInnerTop();
@@ -84,16 +84,16 @@ public abstract class MultiLineEditBoxMixin extends AbstractTextAreaWidget imple
     }
 
     @WrapOperation(method = "charTyped", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/MultilineTextField;insertText(Ljava/lang/String;)V"))
-    private void wrapInsertText(MultilineTextField instance, String string, Operation<Void> original) {
-        boolean convertFont = convertFontsPredicate == null || convertFontsPredicate.apply(this.getValue(), string);
+    private void wrapInsertText(MultilineTextField instance, String input, Operation<Void> original) {
+        boolean convertFont = convertFontsPredicate == null || convertFontsPredicate.apply(this.getValue(), input);
         FontProcessor fontProcessor = !convertFont || fontProcessorSupplier == null ? null : fontProcessorSupplier.get();
         if(fontProcessor != null) {
-            string = fontProcessor.convertString(string);
+            input = fontProcessor.convertString(input);
         }
-        original.call(instance, string);
+        original.call(instance, input);
         if(fontProcessor != null && fontProcessor.isReverseDirection()) {
             instance.setSelecting(false);
-            instance.seekCursor(Whence.RELATIVE, -string.length());
+            instance.seekCursor(Whence.RELATIVE, -input.length());
         }
     }
 
@@ -105,7 +105,7 @@ public abstract class MultiLineEditBoxMixin extends AbstractTextAreaWidget imple
     }
 
     @Inject(method = "keyPressed", at = @At("RETURN"))
-    private void afterKeyPressed(KeyEvent input, CallbackInfoReturnable<Boolean> cir) {
+    private void afterKeyPressed(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
         if (refreshSuggestions != null) {
             refreshSuggestions.run();
         }

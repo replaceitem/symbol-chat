@@ -5,7 +5,6 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.layouts.GridLayout;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
 import java.util.OptionalInt;
@@ -48,7 +47,7 @@ public class IntSpinnerWidget extends GridLayout {
     }
     
     public void setValue(int value) {
-        textField.setValue(String.valueOf(Mth.clamp(value, min, max)));
+        textField.setValue(String.valueOf(Math.clamp(value, min, max)));
     }
     
     public void setValue(String value) {

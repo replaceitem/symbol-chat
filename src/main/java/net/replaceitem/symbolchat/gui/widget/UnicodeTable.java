@@ -7,10 +7,10 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.MutableComponent;
@@ -85,13 +85,13 @@ public class UnicodeTable extends NonScrollableContainerWidget implements PasteS
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         this.extractBackgroundRenderState(graphics);
-        super.extractWidgetRenderState(graphics, mouseX, mouseY, a);
+        super.extractWidgetRenderState(graphics);
 
         if(scrollbarHeight != getHeight()) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SCROLLER_BACKGROUND_TEXTURE, scrollbarX, getY(), SCROLLBAR_WIDTH, getHeight());
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SCROLLER_TEXTURE, scrollbarX, scrollbarY, SCROLLBAR_WIDTH, scrollbarHeight);
+            graphics.blitSprite(GuiPipeline.DEFAULT, SCROLLER_BACKGROUND_TEXTURE, scrollbarX, getY(), SCROLLBAR_WIDTH, getHeight());
+            graphics.blitSprite(GuiPipeline.DEFAULT, SCROLLER_TEXTURE, scrollbarX, scrollbarY, SCROLLBAR_WIDTH, scrollbarHeight);
         }
     }
 
@@ -120,7 +120,7 @@ public class UnicodeTable extends NonScrollableContainerWidget implements PasteS
         for (int i = 0; i <= columns; i++) {
             int leftSymbols = visibleSymbols - i;
             if(leftSymbols < 0) break;
-            int lineHeight = Mth.clamp(Mth.positiveCeilDiv(leftSymbols+1, columns) * GRID_SPCAING + 1, 0, height);
+            int lineHeight = Math.clamp((long) Mth.positiveCeilDiv(leftSymbols + 1, columns) * GRID_SPCAING + 1, 0, height);
             graphics.verticalLine(getX() + i* GRID_SPCAING, getY()-1, getY()+lineHeight, 0xFF303030);
         }
         for (int i = 0; i <= visibleRows; i++) {
@@ -180,8 +180,8 @@ public class UnicodeTable extends NonScrollableContainerWidget implements PasteS
         this.clearElements();
         int codepointIndex = getScrolledRows()*columns;
         int widgetIndex = 0;
-        IntUnaryOperator widthGetter = ((FontAccess) textRenderer).getCodepointWidthGetter(style);
-        IntPredicate missingGlyphPredicate = ((FontAccess) textRenderer).getMissingGlyphPredicate(style);
+        IntUnaryOperator widthGetter = ((FontAccess) textRenderer).symbol_chat$getCodepointWidthGetter(style);
+        IntPredicate missingGlyphPredicate = ((FontAccess) textRenderer).symbol_chat$getMissingGlyphPredicate(style);
 
         while(codepointIndex < codepoints.length && widgetIndex < columns*visibleRows) {
             int value = codepoints[codepointIndex];
@@ -218,7 +218,7 @@ public class UnicodeTable extends NonScrollableContainerWidget implements PasteS
     protected void onRefreshed() {}
     
     private void setScroll(double scroll) {
-        this.scroll = Mth.clamp(scroll, 0, maxScroll);
+        this.scroll = Math.clamp(scroll, 0, maxScroll);
     }
     
     private int getScrolledRows() {

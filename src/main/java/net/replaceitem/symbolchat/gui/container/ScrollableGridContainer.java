@@ -29,9 +29,9 @@ public class ScrollableGridContainer extends ScrollableLayoutContainer<GridLayou
     }
 
     @Override
-    protected void extractContentRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    protected void extractContentRenderState(GuiGraphicsExtractor graphics) {
         for (AbstractWidget child : children) {
-            child.extractRenderState(graphics, mouseX, mouseY, delta);
+            child.extractRenderState(graphics);
         }
     }
 

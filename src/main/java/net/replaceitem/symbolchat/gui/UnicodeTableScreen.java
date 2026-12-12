@@ -66,7 +66,7 @@ public class UnicodeTableScreen extends Screen {
     protected void init() {
         super.init();
         
-        unicodeTable = new UnicodeTable(font, SYMBOLS_START_X, 0, this.width - SYMBOLS_START_X, height) {
+        var unicodeTable = this.unicodeTable = new UnicodeTable(font, SYMBOLS_START_X, 0, this.width - SYMBOLS_START_X, height) {
             @Override
             protected void onRefreshed() {
                 boolean hasSelection = hasSelection();
@@ -83,11 +83,11 @@ public class UnicodeTableScreen extends Screen {
 
         {
             LinearLayout buttonRow = adder.addChild(new LinearLayout(0,0, LinearLayout.Orientation.HORIZONTAL));
-            copySelectedButton = SpriteIconButton.builder(CommonComponents.EMPTY, button -> unicodeTable.copySelected(), true).sprite(COPY_TEXTURE, 16, 16).size(20, 20).build();
+            copySelectedButton = SpriteIconButton.builder(CommonComponents.EMPTY, _ -> unicodeTable.copySelected(), true).sprite(COPY_TEXTURE, 16, 16).size(20, 20).build();
             copySelectedButton.setTooltip(Tooltip.create(Component.translatable("symbolchat.unicode_table.copy_to_clipboard")));
             buttonRow.addChild(copySelectedButton);
 
-            favoriteSymbolButton = SpriteIconButton.builder(CommonComponents.EMPTY, button -> unicodeTable.favoriteSymbols(), true).sprite(FAVORITE_TEXTURE, 16, 16).size(20, 20).build();
+            favoriteSymbolButton = SpriteIconButton.builder(CommonComponents.EMPTY, _ -> unicodeTable.favoriteSymbols(), true).sprite(FAVORITE_TEXTURE, 16, 16).size(20, 20).build();
             buttonRow.addChild(favoriteSymbolButton);
             favoriteSymbolButton.setTooltip(Tooltip.create(Component.translatable("symbolchat.unicode_table.favorite_symbol")));
         }
@@ -206,18 +206,18 @@ public class UnicodeTableScreen extends Screen {
 
         OptionalInt width = widthSpinner.getValue();
         if(width.isPresent()) {
-            IntUnaryOperator codepointWidthGetter = ((FontAccess) font).getCodepointWidthGetter(unicodeTable.getStyle());
+            IntUnaryOperator codepointWidthGetter = ((FontAccess) font).symbol_chat$getCodepointWidthGetter(unicodeTable.getStyle());
             search = search.filterWidth(width.getAsInt(), codepointWidthGetter);
         }
         if(hideMissingGlyphsCheckbox.selected()) {
-            search = search.filter(((FontAccess) font).getMissingGlyphPredicate(unicodeTable.getStyle()).negate());
+            search = search.filter(((FontAccess) font).symbol_chat$getMissingGlyphPredicate(unicodeTable.getStyle()).negate());
         }
         
         unicodeTable.setCodepoints(search.collect());
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
         graphics.fill(0, 0, width, height, 0xFF303030);
         graphics.verticalLine(SIDEBAR_WIDTH, -1, height, 0xFFFFFFFF); // sidebar divider line
     }
